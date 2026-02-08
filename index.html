@@ -1,0 +1,171 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>EVP Policy & Strategy Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Inter, Arial, sans-serif;
+            background: #f4f6f9;
+            padding: 30px;
+        }
+
+        .card {
+            max-width: 950px;
+            margin: auto;
+            background: #ffffff;
+            padding: 26px;
+            border-radius: 14px;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            margin-top: 0;
+            font-size: 24px;
+        }
+
+        h1 span {
+            color: #007bff;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        select {
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid #ced4da;
+            font-size: 14px;
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 15px;
+        }
+
+        .row input {
+            width: 80px;
+            padding: 4px;
+            text-align: center;
+        }
+
+        canvas {
+            margin-top: 24px;
+        }
+
+        .note {
+            margin-top: 16px;
+            font-size: 12px;
+            color: #6c757d;
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+
+    <div class="top-bar">
+        <h1>Overall EVP Score: <span id="total">80</span>%</h1>
+
+        <select id="employeeSelect" onchange="changeEmployee(this.value)">
+            <option value="faisal">Faisal Rony</option>
+            <option value="anika">Anika Rahman</option>
+            <option value="rahim">Rahim Uddin</option>
+        </select>
+    </div>
+
+    <div class="row">Compensation <input id="c0" onchange="recalc()" /></div>
+    <div class="row">Career Growth <input id="c1" onchange="recalc()" /></div>
+    <div class="row">Work–Life Balance <input id="c2" onchange="recalc()" /></div>
+    <div class="row">Engagement <input id="c3" onchange="recalc()" /></div>
+    <div class="row">Purpose <input id="c4" onchange="recalc()" /></div>
+
+    <canvas id="evpChart"></canvas>
+
+    <div class="note">
+        Policy simulation view · Strategy & HR leadership
+    </div>
+</div>
+
+<script>
+    const employeeData = {
+        faisal: [82, 74, 88, 69, 91],
+        anika:  [76, 81, 79, 85, 80],
+        rahim:  [90, 68, 72, 60, 75]
+    };
+
+    const labels = [
+        'Compensation',
+        'Career Growth',
+        'Work–Life Balance',
+        'Engagement',
+        'Purpose'
+    ];
+
+    const inputs = document.querySelectorAll('.row input');
+    const total = document.getElementById('total');
+
+    const ctx = document.getElementById('evpChart');
+
+    const chart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Faisal Rony – EVP Score',
+                data: employeeData.faisal,
+                backgroundColor: '#007bff'
+            }]
+        },
+        options: {
+            scales: {
+                y: {
+                    min: 0,
+                    max: 100
+                }
+            }
+        }
+    });
+
+    function loadInputs(data) {
+        data.forEach((v, i) => {
+            inputs[i].value = v;
+        });
+        recalc();
+    }
+
+    function recalc() {
+        let sum = 0;
+        inputs.forEach((i, idx) => {
+            const v = Number(i.value);
+            chart.data.datasets[0].data[idx] = v;
+            sum += v;
+        });
+        total.innerText = Math.round(sum / inputs.length);
+        chart.update();
+    }
+
+    function changeEmployee(empKey) {
+        const empName = document.querySelector(
+            `#employeeSelect option[value="${empKey}"]`
+        ).text;
+
+        const data = employeeData[empKey];
+        chart.data.datasets[0].label = empName + ' – EVP Score';
+        loadInputs(data);
+    }
+
+    // initial load
+    loadInputs(employeeData.faisal);
+</script>
+
+</body>
+</html>
