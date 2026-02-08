@@ -1,79 +1,142 @@
  <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>EVP Policy & Strategy Dashboard</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <style>
-        body {
-            font-family: Inter, Arial, sans-serif;
-            background: #f4f6f9;
-            padding: 30px;
-        }
+<meta charset="UTF-8">
+<title>EVP Policy & Strategy Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-        .card {
-            max-width: 950px;
-            margin: auto;
-            background: #ffffff;
-            padding: 26px;
-            border-radius: 14px;
-            box-shadow: 0 12px 28px rgba(0,0,0,0.08);
-        }
+<style>
+    body {
+        font-family: Inter, Arial, sans-serif;
+        background: linear-gradient(135deg,#eef2ff,#f8fafc);
+        padding: 30px;
+        color: #1f2937;
+    }
 
-        h1 {
-            margin-top: 0;
-            font-size: 24px;
-        }
+    .container {
+        max-width: 1100px;
+        margin: auto;
+    }
 
-        h1 span {
-            color: #007bff;
-        }
+    h1 {
+        margin: 0;
+        font-size: 26px;
+    }
 
-        .top-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-        }
+    .sub {
+        font-size: 14px;
+        color: #6b7280;
+        margin-top: 4px;
+    }
 
-        select {
-            padding: 8px 12px;
-            border-radius: 6px;
-            border: 1px solid #ced4da;
-            font-size: 14px;
-        }
+    .card {
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 14px 30px rgba(0,0,0,0.08);
+        margin-bottom: 24px;
+    }
 
-        .row {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 12px;
-            font-size: 15px;
-        }
+    .top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
 
-        .row input {
-            width: 80px;
-            padding: 4px;
-            text-align: center;
-        }
+    select {
+        padding: 10px 14px;
+        border-radius: 8px;
+        border: 1px solid #d1d5db;
+        font-size: 14px;
+    }
 
-        canvas {
-            margin-top: 24px;
-        }
+    .kpis {
+        display: grid;
+        grid-template-columns: repeat(auto-fit,minmax(200px,1fr));
+        gap: 16px;
+        margin-top: 20px;
+    }
 
-        .note {
-            margin-top: 16px;
-            font-size: 12px;
-            color: #6c757d;
-            text-align: right;
-        }
-    </style>
+    .kpi {
+        padding: 18px;
+        border-radius: 14px;
+        color: #fff;
+    }
+
+    .blue { background: linear-gradient(135deg,#2563eb,#60a5fa); }
+    .green { background: linear-gradient(135deg,#16a34a,#4ade80); }
+    .orange { background: linear-gradient(135deg,#f97316,#fdba74); }
+    .purple { background: linear-gradient(135deg,#7c3aed,#c4b5fd); }
+
+    .kpi h2 {
+        margin: 0;
+        font-size: 28px;
+    }
+
+    .kpi span {
+        font-size: 13px;
+        opacity: 0.9;
+    }
+
+    .layout {
+        display: grid;
+        grid-template-columns: 1fr 1.2fr;
+        gap: 24px;
+        margin-top: 24px;
+    }
+
+    .row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 14px;
+        font-size: 15px;
+    }
+
+    .row input {
+        width: 70px;
+        padding: 4px;
+        border-radius: 6px;
+        border: 1px solid #d1d5db;
+        text-align: center;
+    }
+
+    .status {
+        padding: 14px;
+        border-radius: 10px;
+        font-weight: 600;
+        text-align: center;
+        margin-top: 16px;
+    }
+
+    .good { background:#dcfce7; color:#166534; }
+    .medium { background:#fff7ed; color:#9a3412; }
+    .risk { background:#fee2e2; color:#991b1b; }
+
+    .strategy {
+        font-size: 14px;
+        line-height: 1.6;
+        color: #374151;
+        margin-top: 16px;
+    }
+
+    footer {
+        text-align: right;
+        font-size: 12px;
+        color: #6b7280;
+        margin-top: 12px;
+    }
+</style>
 </head>
 <body>
 
-<div class="card">
+<div class="container">
 
-    <div class="top-bar">
-        <h1>Overall EVP Score: <span id="total">80</span>%</h1>
+    <!-- HEADER -->
+    <div class="card top">
+        <div>
+            <h1>EVP Policy & Strategy Dashboard</h1>
+            <div class="sub">Leadership view · Scenario planning & workforce strategy</div>
+        </div>
 
         <select id="employeeSelect" onchange="changeEmployee(this.value)">
             <option value="faisal">Faisal Rony</option>
@@ -82,24 +145,69 @@
         </select>
     </div>
 
-    <div class="row">Compensation <input id="c0" onchange="recalc()" /></div>
-    <div class="row">Career Growth <input id="c1" onchange="recalc()" /></div>
-    <div class="row">Work–Life Balance <input id="c2" onchange="recalc()" /></div>
-    <div class="row">Engagement <input id="c3" onchange="recalc()" /></div>
-    <div class="row">Purpose <input id="c4" onchange="recalc()" /></div>
-
-    <canvas id="evpChart"></canvas>
-
-    <div class="note">
-        Policy simulation view · Strategy & HR leadership
+    <!-- KPI CARDS -->
+    <div class="kpis">
+        <div class="kpi blue">
+            <h2 id="overall">80%</h2>
+            <span>Overall EVP Score</span>
+        </div>
+        <div class="kpi green">
+            <h2>Low</h2>
+            <span>Attrition Risk</span>
+        </div>
+        <div class="kpi orange">
+            <h2>+12%</h2>
+            <span>YoY EVP Improvement</span>
+        </div>
+        <div class="kpi purple">
+            <h2>Top 25%</h2>
+            <span>Internal Benchmark</span>
+        </div>
     </div>
+
+    <!-- MAIN -->
+    <div class="layout">
+
+        <!-- POLICY INPUT -->
+        <div class="card">
+            <h3>EVP Pillar Scores (Policy Simulation)</h3>
+
+            <div class="row">Compensation <input id="c0" onchange="recalc()"></div>
+            <div class="row">Career Growth <input id="c1" onchange="recalc()"></div>
+            <div class="row">Work–Life Balance <input id="c2" onchange="recalc()"></div>
+            <div class="row">Engagement <input id="c3" onchange="recalc()"></div>
+            <div class="row">Purpose & Recognition <input id="c4" onchange="recalc()"></div>
+
+            <div id="status" class="status good">
+                Healthy EVP – Retention likely
+            </div>
+
+            <div class="strategy">
+                💡 <b>Strategy insight:</b>  
+                Improving <b>Career Growth</b> by 10–15% can significantly reduce long-term
+                attrition risk for high performers.
+            </div>
+        </div>
+
+        <!-- CHART -->
+        <div class="card">
+            <h3>EVP Distribution</h3>
+            <canvas id="chart"></canvas>
+        </div>
+
+    </div>
+
+    <footer>
+        EVP analytics · Confidential · Updated Feb 2026
+    </footer>
+
 </div>
 
 <script>
-    const employeeData = {
-        faisal: [82, 74, 88, 69, 91],
-        anika:  [76, 81, 79, 85, 80],
-        rahim:  [90, 68, 72, 60, 75]
+    const dataSet = {
+        faisal: [82,74,88,69,91],
+        anika:  [76,81,79,85,80],
+        rahim:  [90,68,72,60,75]
     };
 
     const labels = [
@@ -110,61 +218,64 @@
         'Purpose'
     ];
 
-    const inputs = document.querySelectorAll('.row input');
-    const total = document.getElementById('total');
+    const inputs = document.querySelectorAll('input');
+    const overall = document.getElementById('overall');
+    const statusBox = document.getElementById('status');
 
-    const ctx = document.getElementById('evpChart');
-
-    const chart = new Chart(ctx, {
+    const chart = new Chart(document.getElementById('chart'), {
         type: 'bar',
         data: {
             labels: labels,
             datasets: [{
                 label: 'Faisal Rony – EVP Score',
-                data: employeeData.faisal,
-                backgroundColor: '#007bff'
+                data: dataSet.faisal,
+                backgroundColor: [
+                    '#2563eb','#f97316','#16a34a','#7c3aed','#0ea5e9'
+                ]
             }]
         },
         options: {
-            scales: {
-                y: {
-                    min: 0,
-                    max: 100
-                }
-            }
+            scales: { y: { min:0, max:100 } }
         }
     });
 
-    function loadInputs(data) {
-        data.forEach((v, i) => {
-            inputs[i].value = v;
-        });
+    function load(values) {
+        values.forEach((v,i)=> inputs[i].value = v);
         recalc();
     }
 
     function recalc() {
         let sum = 0;
-        inputs.forEach((i, idx) => {
+        inputs.forEach((i,idx)=>{
             const v = Number(i.value);
             chart.data.datasets[0].data[idx] = v;
             sum += v;
         });
-        total.innerText = Math.round(sum / inputs.length);
+
+        const avg = Math.round(sum / inputs.length);
+        overall.innerText = avg + '%';
+
+        if (avg >= 80) {
+            statusBox.className = 'status good';
+            statusBox.innerText = 'Healthy EVP – Retention likely';
+        } else if (avg >= 65) {
+            statusBox.className = 'status medium';
+            statusBox.innerText = 'Moderate EVP – Monitor closely';
+        } else {
+            statusBox.className = 'status risk';
+            statusBox.innerText = 'High Risk – Intervention needed';
+        }
+
         chart.update();
     }
 
-    function changeEmployee(empKey) {
-        const empName = document.querySelector(
-            `#employeeSelect option[value="${empKey}"]`
-        ).text;
-
-        const data = employeeData[empKey];
-        chart.data.datasets[0].label = empName + ' – EVP Score';
-        loadInputs(data);
+    function changeEmployee(key) {
+        const name = document.querySelector(`#employeeSelect option[value="${key}"]`).text;
+        chart.data.datasets[0].label = name + ' – EVP Score';
+        load(dataSet[key]);
     }
 
-    // initial load
-    loadInputs(employeeData.faisal);
+    load(dataSet.faisal);
 </script>
 
 </body>
